@@ -29,8 +29,8 @@ android {
         applicationId = "app.quipo"
         minSdk = 26
         targetSdk = 35
-        // 版本号与 bundle 里 appVersion 对齐（SyncEngine 读 BuildConfig.VERSION_NAME）
-        // 版本规则与更新记录见公开仓库根目录 CHANGELOG.md。
+        // 版本号与 bundle 里 appVersion 对齐（SyncEngine 读 BuildConfig.VERSION_NAME）；
+        // 数据/协议 schema 版本与产品版本相互独立。
         versionCode = 12
         versionName = "0.9.0.0"
     }
