@@ -1,0 +1,89 @@
+{
+  "name": "f07-ai-contract",
+  "version": "ai-contract/1",
+  "status": "canonical",
+  "description": "F07 AI prompt/tools/result canonical single source. Android and Desktop must consume this directory, not maintain their own copies.",
+  "dynamicRules": {
+    "stablePrompt": "system-prompt.template.txt；唯一占位符 {{PERMISSION}}（取值见 permissions.json）",
+    "dynamicTime": "dynamic-time.template.txt；{{NOW}} = yyyy-MM-dd HH:mm（目标 IANA 时区），{{TIMEZONE}} = IANA id（ZoneId.id）",
+    "encoding": "UTF-8 无 BOM，LF，文件末尾恰好一个换行",
+    "forbidden": "平台名（手机/桌面端/电脑端/Android 端/其它设备/Desktop 端）；稳定段中的时间；动态段中的权限或规则正文"
+  },
+  "consumption": {
+    "android": "从本目录生成 app/quipo/ai 的 prompt 常量与 36 个 AiToolDef；测试对 golden 与 tools.json 做逐字节/逐字段断言。",
+    "desktop": "从本目录生成 app/quipo/ai 的 prompt 常量与 36 个 McpToolDef；同一测试基准。",
+    "rule": "仓内副本必须由脚本机械生成并字节一致；禁止人工维护第二份文案。"
+  },
+  "files": [
+    {
+      "path": "check-vectors.ps1",
+      "sha256": "f540f0a57cf850cf7fd47ea179ab6e14eb822adca9fb2819dc9ea9f6625d0cbb",
+      "bytes": 5386
+    },
+    {
+      "path": "dynamic-time.template.txt",
+      "sha256": "8ce0eac9ee381cdb4fb668f2967ee3895185deb415be7adcfa1c33dd15ddb1c5",
+      "bytes": 41
+    },
+    {
+      "path": "golden/dynamic-time.example.txt",
+      "sha256": "9706b73209f2afc19e39ded14cdef1d3c15c955c412edf1fee6056f199ed3c58",
+      "bytes": 51
+    },
+    {
+      "path": "golden/system-prompt.read_only.txt",
+      "sha256": "45e568ba512d259e50505e8dead1d2b6f08cf237d9f53165509c6f914e678493",
+      "bytes": 10339
+    },
+    {
+      "path": "golden/system-prompt.read_write.txt",
+      "sha256": "c10efe071ca7657c60b54d4dadbe9e0c11f6e741c3df5623ac3f4fdb7242f951",
+      "bytes": 10233
+    },
+    {
+      "path": "permissions.json",
+      "sha256": "7a3a58e92b48dc12cccf61df2a0acc930db6541777113822469774991e666c91",
+      "bytes": 564
+    },
+    {
+      "path": "README.md",
+      "sha256": "89f45ef72217a5c223bc600f8fde382a2fe3741a8e00d21708cc6ec84917d9b8",
+      "bytes": 6150
+    },
+    {
+      "path": "render.ps1",
+      "sha256": "a0ae2483a3923b425abcf074515c013c1d073d41ac153b45d780671567de55ef",
+      "bytes": 1539
+    },
+    {
+      "path": "result-contract.json",
+      "sha256": "94a36b6881e8a8a50f9070b799067dbb431ca7444d2ff7ef308a02db7a3676c5",
+      "bytes": 5870
+    },
+    {
+      "path": "system-prompt.template.txt",
+      "sha256": "657ef88108160c5dab05fd1ade60a4847e11243dca378322b4df9dd05123e45a",
+      "bytes": 10139
+    },
+    {
+      "path": "tools.json",
+      "sha256": "b5579f264305b813375d0760790e3761250a772a3f5376a33f46992cb21d4497",
+      "bytes": 340568
+    },
+    {
+      "path": "update-manifest.ps1",
+      "sha256": "4bbf3db458640f8f70443b4a1b12db34cf80e8666393697564c039e1a078a6f6",
+      "bytes": 2449
+    },
+    {
+      "path": "validate.ps1",
+      "sha256": "b4144f4ffa6548a01ab95119cb1f6041df14de1cdb75557a1727e3620775c738",
+      "bytes": 8221
+    },
+    {
+      "path": "vectors/result-vectors.json",
+      "sha256": "b02541949a0f4775d16a608f577396280c87b3105fdd3d731773a851043148f7",
+      "bytes": 9018
+    }
+  ]
+}

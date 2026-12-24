@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#FCEFE2</color>
+
+    <!--
+      主屏幕小组件：与应用 Material 3 主题一致的中性色（浅色）。
+      深色见 values-night/colors.xml；强调色运行时取 ListPalette.color(SettingsPrefs.baseColorIndex)，
+      这里的 widget_accent 只是布局预览用的默认值（默认紫）。
+    -->
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_text">#1C2024</color>
+    <color name="widget_text_secondary">#60646C</color>
+    <color name="widget_accent">#6E56CF</color>
+    <color name="widget_outline">#14000000</color>
+    <color name="widget_track">#0F000000</color>
+</resources>

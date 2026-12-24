@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12+ 的备份/换机迁移规则（dataExtractionRules）。
+
+  与 backup_rules.xml 保持一致：云备份与设备间迁移都排除同步偏好（deviceId、配对共享密钥等）。
+  其他用户数据（Room 数据库等）仍然正常备份/迁移。
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="sync.xml" />
+        <!-- AI 助手数据（加密 API Key、会话、图片、审计/幂等）全部本地，不参与备份。 -->
+        <exclude domain="file" path="ai" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="sync.xml" />
+        <exclude domain="file" path="ai" />
+    </device-transfer>
+</data-extraction-rules>

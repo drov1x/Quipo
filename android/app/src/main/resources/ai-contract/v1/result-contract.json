@@ -1,0 +1,86 @@
+{
+  "version": "ai-contract/1",
+  "description": "F07 工具结果/错误 canonical 契约。两端运行时与测试必须按本文件归一化后比较。",
+  "envelope": {
+    "success": {
+      "fields": {
+        "ok": "boolean（恒为 true）",
+        "data": "object（各工具 outputSchema.data 定义）"
+      },
+      "required": ["ok", "data"],
+      "example": { "ok": true, "data": {} }
+    },
+    "failure": {
+      "fields": {
+        "ok": "boolean（恒为 false）",
+        "error": {
+          "code": "string（见 errorCodes）",
+          "message": "string（非空中文说明；允许包含字段名/路径前缀）",
+          "retryable": "boolean"
+        }
+      },
+      "required": ["ok", "error"],
+      "example": {
+        "ok": false,
+        "error": { "code": "INVALID_ARGUMENT", "message": "dueAt: 必须是 epoch 毫秒或带偏移的 ISO-8601", "retryable": false }
+      }
+    },
+    "protocolMeta": {
+      "note": "只有外部 MCP JSON-RPC 出口在结果上追加 meta{requestId, serverTime}；内置 AI 的模型可见文本只有 {ok,data} / {ok,error}。meta 不参与模型可见文本比较。",
+      "fields": { "requestId": "string|null", "serverTime": "integer（epoch 毫秒）" }
+    }
+  },
+  "normalization": {
+    "encoding": "UTF-8，LF，无 BOM",
+    "objectKeys": "比较时按键的 Unicode code point 升序排序；数组保持语义顺序（items/counts 分组等）。",
+    "ids": "不透明字符串，区分大小写，精确比较；只接受数字或数字字符串的归档 id 归一为无前导零的十进制字符串。",
+    "times": "canonical 内部与输出毫秒字段一律为 integer epoch 毫秒；输入接受 integer 毫秒或带偏移 ISO-8601 字符串；输出同时给 epoch 毫秒与 *Iso 字段（带偏移）。",
+    "absentVsNull": "未提供 = 字段缺失；null 只在 schema 显式允许时出现，且必须与“未提供”区分。",
+    "numbers": "整数字段不接受小数；越界由 schema 或领域校验拒绝。",
+    "messages": "共享常量文本逐字比较；其余错误按 code 相等 + message 包含规定子串（messageContains）比较，不绑定运行时拼接细节。",
+    "boolean": "true/false，不接受 0/1 或字符串。"
+  },
+  "errorCodes": {
+    "INVALID_ARGUMENTS": {
+      "layer": "pipeline",
+      "meaning": "参数未通过 JSON Schema 校验（含缺必填、类型错误、越界、多余字段）。注意是复数形式，与工具业务层的 INVALID_ARGUMENT 不同。",
+      "retryable": false,
+      "messageRule": "由 schema 校验器生成，包含出错字段路径；测试用 messageContains=字段名。"
+    },
+    "INVALID_ARGUMENT": {
+      "layer": "tool",
+      "meaning": "工具或领域层业务校验失败（语义非法、状态不允许等）。",
+      "retryable": false,
+      "messageRule": "中文说明，通常以“字段: ”开头；BACKLOG_DECISION_REQUIRED 也以此码返回并在 message 中说明。"
+    },
+    "UNKNOWN_TOOL": { "layer": "pipeline", "meaning": "工具名不存在。", "retryable": false },
+    "PERMISSION_DENIED": { "layer": "pipeline", "meaning": "当前权限模式不允许该工具（只读模式下的写/删除），或确认后复验权限失效。", "retryable": false },
+    "RATE_LIMITED": { "layer": "pipeline", "meaning": "超过限流档（读 60/分、写 20/分、破坏性 5/分、动作 30 秒一次）。", "retryable": true },
+    "AUDIT_FAILED": { "layer": "pipeline", "meaning": "审计写入失败，按 fail-closed 拒绝执行。", "retryable": false },
+    "INTERNAL_ERROR": { "layer": "pipeline", "meaning": "未预期内部错误；只暴露异常类名，不暴露堆栈/路径/密钥。", "retryable": false },
+    "NOT_FOUND": { "layer": "tool", "meaning": "目标实体不存在或已不可见。", "retryable": false },
+    "CONFLICT": { "layer": "tool", "meaning": "并发版本冲突，可重新读取后重试。", "retryable": true },
+    "LIST_NOT_EMPTY": { "layer": "tool", "meaning": "清单仍含未删除任务（含已完成），拒绝删除。", "retryable": false },
+    "LIST_NAME_CONFLICT": { "layer": "tool", "meaning": "清单重名冲突。", "retryable": false },
+    "UNIT_AMBIGUOUS": { "layer": "tool", "meaning": "时间参数疑似 10 位秒级时间戳；要求 13 位 epoch 毫秒或带偏移 ISO-8601。", "retryable": false },
+    "SYNC_DISABLED": { "layer": "tool", "meaning": "同步未启用，属正常单机状态，不是失败。", "retryable": false },
+    "SYNC_BUSY": { "layer": "tool", "meaning": "已有同步在进行。", "retryable": true },
+    "TIMEOUT": { "layer": "tool", "meaning": "操作超时（如同步、确认等待）。", "retryable": true },
+    "CONFIRM_QUEUE_FULL": { "layer": "tool", "meaning": "待删除队列已满（上限 60）。", "retryable": false },
+    "ALREADY_DELETED": { "layer": "tool", "meaning": "目标已删除。", "retryable": false },
+    "INTERNAL": { "layer": "tool", "meaning": "工具内部错误。", "retryable": false }
+  },
+  "confirmations": {
+    "deleteFinishStatuses": ["approved", "denied", "timeout", "cancelled"],
+    "deleteFinishMessages": {
+      "approved": "用户已确认；已逐项执行删除（每项结果见 items）。",
+      "denied": "用户拒绝了删除确认，本批一项都未删除。",
+      "timeout": "等待用户确认超时，本批一项都未删除。",
+      "cancelled": "确认已取消或权限失效，本批一项都未删除。",
+      "noop": "没有待删除项，无需确认。"
+    },
+    "stageMessage": "尚未删除，请调用 delete_finish 等待用户确认。",
+    "itemResults": ["deleted", "not_deleted", "not_found", "already_deleted", "failed"],
+    "timetableStartNew": "独立确认，默认取消，90 秒超时；destructiveHint=true 不改变确认要求。"
+  }
+}

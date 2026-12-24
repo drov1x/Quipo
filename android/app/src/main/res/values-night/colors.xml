@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 主屏幕小组件：深色中性色。浅色见 values/colors.xml。 -->
+    <color name="widget_surface">#18191B</color>
+    <color name="widget_text">#EDEEF0</color>
+    <color name="widget_text_secondary">#B0B4BA</color>
+    <color name="widget_accent">#8B7BF0</color>
+    <color name="widget_outline">#1FFFFFFF</color>
+    <color name="widget_track">#1FFFFFFF</color>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 11 及以下（fullBackupContent）的备份规则。
+
+  保留 allowBackup=true 让用户数据（Room 数据库等）可以随系统备份恢复，但把同步偏好整文件排除：
+  shared_prefs/sync.xml 里有本机 deviceId、配对共享密钥（secret_*）、对方地址等敏感信息，
+  这些不应该离开本机；换机/重装后本就应重新配对，而不是把旧密钥迁过去。
+-->
+<full-backup-content>
+    <exclude domain="sharedpref" path="sync.xml" />
+    <!--
+      AI 助手数据全部是本地数据：加密的 DeepSeek API Key、会话（可能含用户图片与正文）、
+      审计/幂等文件都在 filesDir/ai/ 下。它们不参与同步，也不允许被云备份或换机迁移导出。
+    -->
+    <exclude domain="file" path="ai" />
+</full-backup-content>

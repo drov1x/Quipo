@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  拍照临时文件：AI 输入区「拍照」用系统相机写入 cache/ai-camera/，不经存储权限。
+  只暴露这一个子目录，不共享其它缓存/文件。
+-->
+<paths>
+    <cache-path name="ai_camera" path="ai-camera/" />
+</paths>

@@ -1,0 +1,204 @@
+{
+  "version": "ai-contract/1",
+  "description": "F07 结果/错误契约向量。至少覆盖 F07-decision-final §3.2 的关键情形。断言语义：expect.errorCode 精确相等；expect.messageContains 为子串；expect.dataContains 为递归部分匹配（只断言列出的字段，不假定未列出的运行时字段）；expect.dataEquals 为整值相等。",
+  "cases": [
+    {
+      "id": "tasks_create.missing_dueAt",
+      "tool": "tasks_create",
+      "input": { "title": "买牛奶" },
+      "expect": { "ok": false, "errorCode": "INVALID_ARGUMENTS", "retryable": false, "messageContains": "dueAt" },
+      "rule": "F01 D1：dueAt 必填（日期+具体时刻），不可省略。"
+    },
+    {
+      "id": "tasks_create.null_dueAt",
+      "tool": "tasks_create",
+      "input": { "title": "买牛奶", "dueAt": null },
+      "expect": { "ok": false, "errorCode": "INVALID_ARGUMENTS", "retryable": false, "messageContains": "dueAt" },
+      "rule": "dueAt 不接受 null。"
+    },
+    {
+      "id": "tasks_create.ten_digit_seconds",
+      "tool": "tasks_create",
+      "input": { "title": "买牛奶", "dueAt": 1700000000 },
+      "expect": { "ok": false, "errorCode": "UNIT_AMBIGUOUS", "retryable": false, "messageContains": "13 位 epoch 毫秒" },
+      "rule": "10 位秒级时间戳拒绝，避免单位歧义。"
+    },
+    {
+      "id": "tasks_update.null_dueAt_rejected",
+      "tool": "tasks_update",
+      "input": { "id": "task-1", "dueAt": null },
+      "expect": { "ok": false, "errorCode": "INVALID_ARGUMENTS", "retryable": false, "messageContains": "dueAt" },
+      "rule": "dueAt 不可清除；schema 不接受 null。"
+    },
+    {
+      "id": "tasks_set_done.backlog_requires_decision",
+      "tool": "tasks_set_done",
+      "input": { "id": "repeat-task-1", "done": true },
+      "expect": { "ok": false, "errorCode": "INVALID_ARGUMENT", "retryable": false, "messageContains": "BACKLOG_DECISION_REQUIRED" },
+      "rule": "有逾期未完成期时必须先问用户；未传 repeatBacklogAction 拒绝写入。"
+    },
+    {
+      "id": "tasks_set_done.not_idempotent_contract",
+      "tool": "tasks_set_done",
+      "assert": { "annotations.idempotentHint": false, "descriptionContains": "不保证幂等" },
+      "rule": "重复任务会推进到下一期，不能声明幂等。"
+    },
+    {
+      "id": "timetable_update.eveningCount_7_ok",
+      "tool": "timetable_update",
+      "input": { "eveningCount": 7 },
+      "expect": { "ok": true, "dataContains": { "eveningCount": 7 } },
+      "rule": "F06 域允许各节数 0..8；不得保留 Android 旧 max 6。"
+    },
+    {
+      "id": "timetable_update.eveningCount_9_rejected",
+      "tool": "timetable_update",
+      "input": { "eveningCount": 9 },
+      "expect": { "ok": false, "errorCode": "INVALID_ARGUMENTS", "retryable": false, "messageContains": "eveningCount" },
+      "rule": "各节数上限 8。"
+    },
+    {
+      "id": "timetable_update.all_counts_zero_rejected",
+      "tool": "timetable_update",
+      "input": { "morningCount": 0, "afternoonCount": 0, "eveningCount": 0 },
+      "expect": { "ok": false, "errorCode": "INVALID_ARGUMENT", "retryable": false },
+      "rule": "节数合计必须 1..24。"
+    },
+    {
+      "id": "timetable_update.counts_max_boundary_ok",
+      "tool": "timetable_update",
+      "input": { "morningCount": 8, "afternoonCount": 8, "eveningCount": 8 },
+      "expect": { "ok": true, "dataContains": { "morningCount": 8, "afternoonCount": 8, "eveningCount": 8 } },
+      "rule": "各 8 是合法上界，合计 24 也是合计上界；三项各 0..8 时合计不可能超过 24，因此“合计 1..24”实际等价于“合计 ≥ 1”加上各字段上界。"
+    },
+    {
+      "id": "timetable_update.periodMinutes_17_rejected",
+      "tool": "timetable_update",
+      "input": { "periodMinutes": 17 },
+      "expect": { "ok": false, "errorCode": "INVALID_ARGUMENT", "retryable": false },
+      "rule": "每节分钟必须 15..120 且为 5 的倍数。"
+    },
+    {
+      "id": "timetable_update.periodMinutes_14_rejected",
+      "tool": "timetable_update",
+      "input": { "periodMinutes": 14 },
+      "expect": { "ok": false, "errorCode": "INVALID_ARGUMENTS", "retryable": false, "messageContains": "periodMinutes" },
+      "rule": "schema 下限 15。"
+    },
+    {
+      "id": "timetable_update.breakMinutes_31_rejected",
+      "tool": "timetable_update",
+      "input": { "breakMinutes": 31 },
+      "expect": { "ok": false, "errorCode": "INVALID_ARGUMENTS", "retryable": false, "messageContains": "breakMinutes" },
+      "rule": "课间 0..30。"
+    },
+    {
+      "id": "timetable_update.periodMinutes_20_ok",
+      "tool": "timetable_update",
+      "input": { "periodMinutes": 20 },
+      "expect": { "ok": true, "dataContains": { "periodMinutes": 20 } },
+      "rule": "合法 5 的倍数。"
+    },
+    {
+      "id": "timetable_archive_get.integer_id",
+      "tool": "timetable_archive_get",
+      "input": { "id": 12 },
+      "expect": { "ok": true, "dataContains": { "id": 12 } },
+      "rule": "归档 id 接受整数。"
+    },
+    {
+      "id": "timetable_archive_get.numeric_string_id",
+      "tool": "timetable_archive_get",
+      "input": { "id": "12" },
+      "expect": { "ok": true, "dataContains": { "id": 12 } },
+      "rule": "同一归档 id 的数字字符串必须解析为同一整数，结果与整数输入相同。"
+    },
+    {
+      "id": "timetable_archive_get.invalid_id",
+      "tool": "timetable_archive_get",
+      "input": { "id": "abc" },
+      "expect": { "ok": false, "errorCode": "INVALID_ARGUMENT", "retryable": false },
+      "rule": "非数字 id 拒绝。"
+    },
+    {
+      "id": "delete.finish_denied_zero_deletes",
+      "tool": "delete_finish",
+      "input": {},
+      "precondition": "已入队 2 项；用户拒绝确认。",
+      "expect": {
+        "ok": true,
+        "dataContains": {
+          "status": "denied",
+          "counts": { "deleted": 0, "total": 2 }
+        },
+        "messageContains": "本批一项都未删除"
+      },
+      "rule": "拒绝/超时/取消/只读均零删除。"
+    },
+    {
+      "id": "delete.finish_mixed_counts",
+      "tool": "delete_finish",
+      "input": {},
+      "precondition": "已入队 task 存在、task 不存在、list 非空、memo 已删除 共 4 项；用户批准。",
+      "expect": {
+        "ok": true,
+        "dataContains": {
+          "status": "approved",
+          "counts": { "total": 4, "deleted": 1, "notFound": 1, "notDeleted": 1, "alreadyDeleted": 1, "task": 2, "list": 1, "memo": 1 }
+        },
+        "itemsAllHave": ["kind", "result", "reason"]
+      },
+      "rule": "counts 为两端并集的完整字段；items 保留固定枚举 kind 与 reason/message。"
+    },
+    {
+      "id": "delete.enqueue_is_not_deletion",
+      "tool": "tasks_delete",
+      "input": { "ids": ["task-1", "task-2"] },
+      "expect": { "ok": true, "messageContains": "尚未删除", "dataContains": { "queuedCount": 2 } },
+      "rule": "入队不删除；必须再调用 delete_finish。"
+    },
+    {
+      "id": "read_only.write_denied",
+      "tool": "tasks_create",
+      "permission": "read_only",
+      "input": { "title": "x", "dueAt": 1797654000000 },
+      "expect": { "ok": false, "errorCode": "PERMISSION_DENIED", "retryable": false },
+      "rule": "只读模式只暴露 readOnlyHint 工具；权限过滤不是靠描述。"
+    },
+    {
+      "id": "rate_limit.write_burst",
+      "tool": "lists_create",
+      "input": { "name": "x" },
+      "precondition": "同一分钟内已成功 20 次写调用。",
+      "expect": { "ok": false, "errorCode": "RATE_LIMITED", "retryable": true },
+      "rule": "写 20/分；限流在审计前后统一执行。"
+    },
+    {
+      "id": "tasks_repeat_stop.keeps_history",
+      "tool": "tasks_repeat_stop",
+      "input": { "id": "repeat-task-1" },
+      "expect": { "ok": true, "dataContains": { "repeatMode": "NONE" } },
+      "rule": "停止后不再产生新期；历史保留；最早一期与今天/未来待完成期保留，只跳过今天之前的额外逾期积压。"
+    },
+    {
+      "id": "timetable_start_new.confirm_cancelled",
+      "tool": "timetable_start_new",
+      "input": {},
+      "precondition": "确认框被取消/超时。",
+      "expect": { "ok": true, "dataContains": { "status": "cancelled" } },
+      "rule": "取消时既不清空课程也不写归档；设置不变。"
+    },
+    {
+      "tool": "timetable_start_new",
+      "id": "timetable_start_new.confirmed",
+      "input": {},
+      "precondition": "确认框批准；当前有 3 门课程。",
+      "expect": {
+        "ok": true,
+        "dataContains": { "status": "approved", "confirmed": true, "courseCount": 3, "clearedCourses": 3, "localOnlyArchive": true },
+        "postcondition": "归档包含设置+课程快照；课程清空；timetable 设置保持不变且不同步删除设置行。"
+      },
+      "rule": "归档设置+课程，只清空课程，不重置设置。"
+    }
+  ]
+}

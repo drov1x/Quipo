@@ -1,0 +1,47 @@
+# ---------- Gradle / Kotlin ----------
+.gradle/
+build/
+.kotlin/
+out/
+!gradle/wrapper/gradle-wrapper.jar
+
+# ---------- IDE ----------
+.idea/
+*.iml
+.vscode/
+.fleet/
+
+# ---------- 本机配置（不入库） ----------
+local.properties
+keystore.properties
+*.jks
+*.keystore
+
+# ---------- 操作系统 ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- 构建产物 ----------
+*.apk
+*.aab
+*.exe
+*.msi
+*.msix
+*.zip
+# 同步协议测试向量是源码的一部分，必须保留
+!android/docs/sync/bundle_example.zip
+!desktop/vectors/bundle_example.zip
+captures/
+
+# ---------- 运行时数据 / 日志 ----------
+*.log
+hs_err_pid*
+replay_pid*
+*.db
+*.db-wal
+*.db-shm
+
+# ---------- 本地临时目录（QA 截图、dump、草稿） ----------
+tmp/
+dist/
