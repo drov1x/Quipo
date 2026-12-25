@@ -6,10 +6,6 @@
 </p>
 
 <p align="center">
-  本地优先的个人时间管理应用：日程、任务、专注、习惯、课表与统计集中在一处，数据保存在本机。
-</p>
-
-<p align="center">
   <a href="https://github.com/drov1x/Quipo/releases/tag/beta-release"><img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-12A594?style=flat-square&logo=android&logoColor=white&labelColor=173F35"></a>
   <a href="https://github.com/drov1x/Quipo/releases/tag/beta-release"><img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-12A594?style=flat-square&logo=windows&logoColor=white&labelColor=173F35"></a>
   <a href="LICENSE"><img alt="License AGPL-3.0" src="https://img.shields.io/badge/License-AGPL--3.0-12A594?style=flat-square&labelColor=173F35"></a>
